@@ -1,0 +1,22 @@
+zmodload -F zsh/datetime p:EPOCHSECONDS
+
+function update_last_updated_file() {
+  print "LAST_EPOCH=$EPOCHSECONDS" >! ~/.config/last_updated_at;
+}
+
+function check_should_update() {
+  local max_seconds_since_update=$((60 * 60 * 24));
+  if ! source ~/.config/last_updated_at 2>/dev/null || [[ -z "$LAST_EPOCH" ]]; then
+    echo "no file so updating";
+    update_last_updated_file;
+    return 1;
+  fi
+
+  if (( EPOCHSECONDS - LAST_EPOCH < max_seconds_since_update )); then
+    return 0;
+  fi
+  echo "checking for updates...";
+  update_last_updated_file;
+
+  return 1;
+}

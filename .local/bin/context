@@ -1,0 +1,24 @@
+#!/bin/sh
+repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "Not in a git repo"; exit 1; }
+file="$repo_root/.branch-context.md"
+
+[ -f "$file" ] || printf '# Branch Context\n\n' > "$file"
+
+timestamp="$(date '+%B %d, %Y at %I:%M %p')"
+
+case "$1" in
+  --clear)
+    rm -f "$file"
+    echo "Cleared"
+    ;;
+  --last)
+    [ -f "$file" ] && tail -1 "$file" | sed 's/^.*— //' || echo "No context file found."
+    ;;
+  "")
+    [ -f "$file" ] && cat "$file" || echo "No context file found. Run 'context <message>' to start one."
+    ;;
+  *)
+    echo "- **$timestamp** — $*" >> "$file"
+    echo "Added context"
+    ;;
+esac

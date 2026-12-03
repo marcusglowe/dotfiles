@@ -1,0 +1,72 @@
+[user]
+	name = Marcus Lowe
+[diff]
+	cmd = nvim -d
+[alias]
+  aa = add .
+	d = difftool
+	gl = config --global -l
+	dv = difftool -t vimdiff -y
+	rv = remote -v
+	cam = commit -am
+  canv = commit --no-verify -a
+  cap = "!f() { git add -A && git commit -m \"$1\" && git push; }; f"
+  capnv = "!f() { git add -A && git commit --no-verify && git push origin; }; f"
+  cnv = commit --no-verify -a
+	last = log -1 HEAD --stat
+	ll = log --oneline
+	st = status -sb
+  allfiles = "!f() { git log --name-only --diff-filter=A --pretty=format: | sort -u; }; f"
+  cfg = config --list
+  changedfiles = "diff-tree --no-commit-id -r --name-only"
+  cam = commit -am
+  cm = commit -m
+  co = checkout
+  cob = checkout -b
+  discardchunk = checkout -p 
+  ol = "log --all --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit"
+  others = "ls-files --others --ignored --exclude-from=.gitignore"
+  root = rev-parse --show-toplevel
+  main = checkout main
+  mt = mergetool
+  us = "!git add . && git commit -am \"chore: update snapshots\" && git push origin $(git rev-parse --abbrev-ref HEAD)"
+  ft = "!git add . && git commit -am \"fix: types\" && git push origin $(git rev-parse --abbrev-ref HEAD)"
+  fte = "!git add . && git commit -am \"fix: tests\" && git push origin $(git rev-parse --abbrev-ref HEAD)"
+  prc = "!git add . && git commit -am \"chore: pr comments\" && git push origin $(git rev-parse --abbrev-ref HEAD)"
+  fr = "!git fetch origin release"
+  review = "!zsh -ic 'git_review \"$@\"' --"
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+[mergetool "fugitive"]
+	cmd = nvim -f -c \"Gvdiff!\" \"$MERGED\"
+[merge]
+	tool = vimdiff
+[mergetool]
+	keepBackup = false
+	path = nvim
+[mergetool "vimdiff"]
+	path = nvim
+# [commit]
+# 	gpgsign = true
+# [gpg]
+# 	program = gpg
+[pull]
+	rebase = false
+[init]
+	defaultBranch = main
+[core]
+	autocrlf = input
+	excludesFile = /Users/marcus/.config/git/ignore
+[http]
+	postBuffer = 524288000
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[include]
+	path = ~/.gitconfig.local
