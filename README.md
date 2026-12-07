@@ -32,6 +32,10 @@ These are sourced if present and are never committed:
 - `~/.zsh/secrets.zsh`: API keys and tokens (sourced from `exports.zsh`)
 - `~/.zsh/local.zsh`: machine- or work-specific aliases, functions and env (sourced last from `.zshrc`). Optional hooks the shared config uses if defined: `cpenv <worktree>` (copy env files into a new worktree) and `_preview_urls <repo> <pr>` (PR preview URLs for `status`/`preview`)
 - `~/.gitconfig.local`: git `user.email` and other per-machine git settings (included from `.gitconfig`)
+- `~/.zshenv`: per-machine profile. Set `export DOTFILES_PROFILE=work` on work machines to skip personal-only setup (e.g. the personal CLI); unset means `personal`
+- `~/.ssh/config`: per-machine and managed by tools (arclet, coder, OrbStack). Shared settings live in the tracked `~/.ssh/config.shared`; start each machine's `~/.ssh/config` with `Include ~/.ssh/config.shared`
+
+> Migrating a machine that checked out the repo before `.ssh/config` was untracked: back it up first (`cp ~/.ssh/config ~/.ssh/config.bak`), `git pull`, restore it (`mv ~/.ssh/config.bak ~/.ssh/config`), then add the `Include` line at the top.
 
 The repo's `.gitignore` is `*`, so tracking a new file needs `git add -f <file>`.
 

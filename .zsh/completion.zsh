@@ -7,6 +7,7 @@ fi
 
 # ZSH completion
 autoload -U compinit && compinit
+autoload -U bashcompinit && bashcompinit
 
 complete -F _upto upto
 

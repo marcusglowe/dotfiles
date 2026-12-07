@@ -1,4 +1,5 @@
-# Antigen
+# Antigen (installed by bootstrap.zsh; skip quietly until it exists)
+if [ -f ~/antigen.zsh ]; then
 source ~/antigen.zsh
 antigen use oh-my-zsh
 
@@ -11,9 +12,10 @@ antigen bundle zsh-users/zsh-autosuggestions
 antigen bundle softmoth/zsh-vim-mode@main
 
 antigen apply
+fi
 
 # Oh My ZSH
-source $OH_MY_ZSH;
+[ -f "$OH_MY_ZSH" ] && source $OH_MY_ZSH;
 
 # Antigen updates (periodic)
 if [[ $should_update -eq 1 ]]; then

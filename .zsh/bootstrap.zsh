@@ -4,14 +4,6 @@ if ! [ -d $eng ]; then
   mkdir $eng;
 fi
 
-if ! [ -d $eng/cli ]; then
-  echo "personal cli not installed. Installing...";
-  mkdir $eng/cli;
-  git clone git@github.com:marcusglowe/personal-cli.git $eng/cli;
-  cd $eng/cli && yarn;
-  cd $eng/cli && yarn local;
-fi
-
 # Periodic install checks — skip if not update time
 [[ $should_update -ne 1 ]] && return
 
@@ -39,7 +31,8 @@ fi
 
 if ! [ -f "$OH_MY_ZSH" ]; then
   echo "Oh My ZSH not installed. Installing...";
-  sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --keep-zshrc
+  # RUNZSH/CHSH=no: don't exec a nested zsh mid-bootstrap or change the login shell
+  RUNZSH=no CHSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --keep-zshrc
 fi
 
 # CLI tools (brew)
@@ -116,7 +109,12 @@ if ! command -v fzf > /dev/null; then
   $(brew --prefix)/opt/fzf/install;
 fi
 
-# CLI tools (npm)
+# CLI tools (npm) — make sure npm exists before the global installs below
+if ! command -v npm > /dev/null; then
+  echo "npm not installed. Installing...";
+  nvm install stable;
+fi
+
 if ! command -v oxlint > /dev/null; then
   echo "oxlint not installed. Installing...";
   npm install -g oxlint;
@@ -130,11 +128,6 @@ fi
 if ! command -v bash-language-server > /dev/null; then
   echo "bash-language-server not installed. Installing...";
   npm install -g bash-language-server;
-fi
-
-if ! command -v npm > /dev/null; then
-  echo "npm not installed. Installing...";
-  nvm install stable;
 fi
 
 if ! command -v yarn > /dev/null; then
@@ -180,7 +173,7 @@ fi
 # Antigen
 if ! [ -f ~/antigen.zsh ]; then
   echo "antigen not installed. Installing...";
-  curl -L git.io/antigen > ~/antigen.zsh;
+  curl -fsSL https://raw.githubusercontent.com/zsh-users/antigen/master/bin/antigen.zsh > ~/antigen.zsh;
   source ~/antigen.zsh;
 fi
 
@@ -198,3 +191,14 @@ fi
 # GPG
 brew list gnupg > /dev/null || brew install gnupg;
 brew list pinentry-mac > /dev/null || brew install pinentry-mac;
+
+# Personal CLI — personal machines only (set DOTFILES_PROFILE=work in ~/.zshenv to skip).
+# Runs last so yarn is already installed; only builds if the clone succeeds.
+if [[ "${DOTFILES_PROFILE:-personal}" == personal ]] && ! [ -d $eng/cli ]; then
+  echo "personal cli not installed. Installing...";
+  if git clone git@github.com:marcusglowe/personal-cli.git $eng/cli; then
+    (cd $eng/cli && yarn && yarn local);
+  else
+    echo "personal cli clone failed (GitHub SSH access?); will retry on next update check";
+  fi
+fi

@@ -20,3 +20,6 @@ function check_should_update() {
 
   return 1;
 }
+
+# Autoloaded file: the first call only runs this body, so run the check here too.
+check_should_update "$@"
