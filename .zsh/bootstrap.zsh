@@ -109,6 +109,12 @@ if ! command -v fzf > /dev/null; then
   $(brew --prefix)/opt/fzf/install;
 fi
 
+if ! command -v agent-browser > /dev/null; then
+  echo "agent-browser not installed. Installing...";
+  brew install agent-browser;
+  agent-browser install;
+fi
+
 # CLI tools (npm) — make sure npm exists before the global installs below
 if ! command -v npm > /dev/null; then
   echo "npm not installed. Installing...";
