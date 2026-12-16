@@ -32,3 +32,5 @@ _cached_eval prr prr prr init
 
 # Machine-specific / private config (untracked). Sourced last so it can override.
 [ -f ~/.zsh/local.zsh ] && source ~/.zsh/local.zsh
+
+[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh

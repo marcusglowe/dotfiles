@@ -29,7 +29,11 @@ alias copystaged='root && git diff --staged | pbcopy'
 alias openpr='open "$(git remote get-url origin | sed "s/\.git$//" | sed "s|git@github.com:|https://github.com/|")/pull/$(git branch --show-current)"'
 
 # Claude
-alias c='claude --permission-mode bypassPermissions'
+if command -v isaac &>/dev/null; then
+  alias c='isaac --claude --permission-mode bypassPermissions'
+else
+  alias c='claude --permission-mode bypassPermissions'
+fi
 
 # Tools
 alias vim="$(which nvim)"
@@ -48,3 +52,16 @@ alias tls='tmux capture-pane -pS -50000 | fzf --tac --no-sort --exact'
 if [[ $TMUX ]]; then
   alias clear='clear && tmux clear-history'
 fi
+
+# Ripple: bring up its arclet and open the OpenCode client on it (new session; `ripple -c` continues).
+ripple() { CLIENT=1 ~/src/ripple/bin/up ripple-oc "$@"; }
+alias ripple-web='~/src/ripple/bin/up ripple-oc'
+
+# Experimental repo (databricks-eng/experimental-marcus-lowe) and the Who menu-bar app in it.
+alias exp='cd ~/src/experimental-marcus-lowe'
+# editwho: jump into Who's source, pull latest, and start Claude there (args pass through, e.g. `editwho -c`).
+editwho() {
+  cd ~/src/experimental-marcus-lowe/who || return
+  git -C .. pull -q --ff-only || echo "editwho: couldn't fast-forward; continuing on local state" >&2
+  c "$@"
+}
