@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- At login, bring Ripple up (arclet, server, tunnel, local auth proxy on 4196) without
+     opening a client, so restored TUI panes can reconnect after a reboot.
+     Retries every 2 min until bin/up succeeds (network or dbcert may not be ready at login).
+     Log: /tmp/ripple-up.launchd.log -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.marcuslowe.ripple-up</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/marcus.lowe/src/ripple/bin/up</string>
+    <string>ripple-oc</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>NO_OPEN</key><string>1</string>
+    <key>PATH</key><string>/Users/marcus.lowe/.nvm/versions/node/v24.23.0/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key>
+  <dict><key>SuccessfulExit</key><false/></dict>
+  <key>ThrottleInterval</key><integer>120</integer>
+  <!-- bin/up leaves the proxy and tunnel running in the background; don't kill them when it exits. -->
+  <key>AbandonProcessGroup</key><true/>
+  <key>StandardOutPath</key><string>/tmp/ripple-up.launchd.log</string>
+  <key>StandardErrorPath</key><string>/tmp/ripple-up.launchd.log</string>
+</dict>
+</plist>
